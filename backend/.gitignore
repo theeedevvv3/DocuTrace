@@ -9,10 +9,14 @@ env/
 venv/
 ENV/
 
-# Environment files
+# Environment & Secrets
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+*credentials*.json
+*mcp_config*.json
 
 # Local databases
 *.db

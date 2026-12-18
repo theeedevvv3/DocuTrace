@@ -153,8 +153,7 @@ export const RegisterPage: React.FC = () => {
                 className="w-full h-10 rounded-lg border border-gray-300 dark:border-slate-800 bg-white dark:bg-[#0E131F] px-3 text-xs sm:text-sm text-gray-900 dark:text-white transition duration-150 focus:border-blue-500 dark:focus:border-blue-500 focus:ring-1 focus:ring-blue-500 dark:focus:ring-blue-500 focus:outline-hidden cursor-pointer"
               >
                 <option value="auditor" className="bg-white dark:bg-[#0E131F] text-slate-900 dark:text-white">Auditor (Verification & Discrepancies)</option>
-                <option value="manager" className="bg-white dark:bg-[#0E131F] text-slate-900 dark:text-white">Manager (Approvals & Task Orchestration)</option>
-                <option value="admin" className="bg-white dark:bg-[#0E131F] text-slate-900 dark:text-white">Administrator (Full System Controls)</option>
+                <option value="member" className="bg-white dark:bg-[#0E131F] text-slate-900 dark:text-white">Member (Standard Document Access)</option>
               </select>
             </div>
 

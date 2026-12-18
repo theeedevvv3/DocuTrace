@@ -10,9 +10,22 @@ ENV/
 # ── Environment & Secrets ─────────────────────────────────────
 .env
 .env.*
+**/.env
+**/.env.*
 *.env
 !.env.example
 !backend/.env.example
+!frontend/.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*credentials*.json
+client_secret*.json
+service_account*.json
+.agents/mcp_config.json
+**/*mcp_config*.json
+.vscode/mcp.json
 
 # ── Local Databases & Storage ─────────────────────────────────
 *.db

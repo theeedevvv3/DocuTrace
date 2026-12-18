@@ -33,11 +33,18 @@ async def register_user(
             detail="An account with this email address already exists.",
         )
 
+    requested_role = user_in.role or "member"
+    if requested_role == "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Self-registration with administrative privileges is not permitted.",
+        )
+
     user = User(
         email=user_in.email.lower(),
         hashed_password=get_password_hash(user_in.password),
         full_name=user_in.full_name,
-        role=user_in.role or "member",
+        role=requested_role,
         is_active=True,
         is_verified=True,
     )

@@ -85,14 +85,13 @@ def encrypt_sensitive_data(plaintext: str) -> str:
     """Encrypt plaintext string using AES-256-GCM."""
     if not plaintext:
         return ""
-    try:
-        key = bytes.fromhex(settings.ENCRYPTION_KEY[:64])
-        aesgcm = AESGCM(key)
-        nonce = secrets.token_bytes(12)
-        ciphertext = aesgcm.encrypt(nonce, plaintext.encode("utf-8"), None)
-        return (nonce + ciphertext).hex()
-    except Exception:
-        return plaintext
+    key = bytes.fromhex(settings.ENCRYPTION_KEY[:64])
+    if len(key) != 32:
+        raise ValueError("ENCRYPTION_KEY must decode to 32 bytes")
+    aesgcm = AESGCM(key)
+    nonce = secrets.token_bytes(12)
+    ciphertext = aesgcm.encrypt(nonce, plaintext.encode("utf-8"), None)
+    return (nonce + ciphertext).hex()
 
 def decrypt_sensitive_data(hex_data: str) -> str:
     """Decrypt AES-256-GCM encrypted hex string."""

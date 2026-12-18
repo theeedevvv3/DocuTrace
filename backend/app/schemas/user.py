@@ -6,7 +6,7 @@ class UserCreate(BaseModel):
     email: EmailStr
     password: str = Field(..., min_length=8, description="Password must be at least 8 characters long")
     full_name: str = Field(..., min_length=2, max_length=100)
-    role: Optional[str] = Field(default="member", pattern="^(admin|finance|legal|auditor|member)$")
+    role: Optional[str] = Field(default="member", pattern="^(finance|legal|auditor|member)$")
 
 class UserLogin(BaseModel):
     email: EmailStr

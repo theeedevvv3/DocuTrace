@@ -1,5 +1,4 @@
 import hashlib
-import os
 from pathlib import Path
 from typing import Tuple
 from fastapi import UploadFile, HTTPException
@@ -48,20 +47,27 @@ async def save_upload_file(file: UploadFile, owner_id: str) -> Tuple[str, str, i
 
     file_hash = hashlib.sha256(content).hexdigest()
 
-    # Determine extension
-    orig_ext = Path(file.filename).suffix.lower()
+    # Determine sanitized filename and extension
+    safe_original_name = Path(file.filename or "upload").name or "upload"
+    orig_ext = Path(safe_original_name).suffix.lower()
     if orig_ext not in settings.ALLOWED_EXTENSIONS:
         orig_ext = ".pdf" if mime_type == "application/pdf" else ".bin"
 
     # User subfolder for isolation
-    user_upload_dir = Path(settings.UPLOAD_DIR) / owner_id
+    upload_root = Path(settings.UPLOAD_DIR).resolve()
+    safe_owner_id = Path(str(owner_id)).name
+    if not safe_owner_id or safe_owner_id in {".", ".."}:
+        raise HTTPException(status_code=400, detail="Invalid upload owner scope.")
+    user_upload_dir = (upload_root / safe_owner_id).resolve()
+    if not user_upload_dir.is_relative_to(upload_root):
+        raise HTTPException(status_code=400, detail="Invalid upload owner directory.")
     user_upload_dir.mkdir(parents=True, exist_ok=True)
 
     dest_filename = f"{file_hash}{orig_ext}"
     dest_path = (user_upload_dir / dest_filename).resolve()
 
     # Path traversal check
-    if not str(dest_path).startswith(str(Path(settings.UPLOAD_DIR).resolve())):
+    if not dest_path.is_relative_to(user_upload_dir):
         raise HTTPException(status_code=400, detail="Invalid destination path.")
 
     # Write file to disk
@@ -69,4 +75,4 @@ async def save_upload_file(file: UploadFile, owner_id: str) -> Tuple[str, str, i
         f.write(content)
 
     relative_path = str(dest_path)
-    return relative_path, file.filename, file_size, file_hash
+    return relative_path, safe_original_name, file_size, file_hash

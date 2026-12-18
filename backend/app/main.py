@@ -25,10 +25,11 @@ async def lifespan(app: FastAPI):
     setup_logging()
     logger.info(f"🚀 Starting {settings.PROJECT_NAME} v{settings.VERSION} [{settings.ENVIRONMENT}]")
     await init_db()
-    try:
-        await seed_demo_data()
-    except Exception as e:
-        logger.warning(f"Demo data seeding skipped: {e}")
+    if settings.ENVIRONMENT.strip().lower() in {"development", "dev", "local", "test"}:
+        try:
+            await seed_demo_data()
+        except Exception as e:
+            logger.warning(f"Demo data seeding skipped: {e}")
     logger.info("✅ Database initialized successfully")
     yield
     logger.info(f"🛑 Shutting down {settings.PROJECT_NAME}")

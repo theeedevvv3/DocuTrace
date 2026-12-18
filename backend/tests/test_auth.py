@@ -53,3 +53,45 @@ async def test_register_and_login_flow(client):
     # 5. Logout
     logout_res = await client.post("/api/v1/auth/logout")
     assert logout_res.status_code == 200
+
+
+@pytest.mark.asyncio
+async def test_register_rejects_admin_self_assignment(client):
+    res = await client.post(
+        "/api/v1/auth/register",
+        json={
+            "email": "attacker@docutrace.io",
+            "password": "SecurePassword123!",
+            "full_name": "Unauthorized Admin",
+            "role": "admin",
+        },
+    )
+    assert res.status_code == 400
+
+
+def test_production_settings_reject_placeholder_and_missing_secrets():
+    from app.core.config import Settings
+
+    with pytest.raises(ValueError):
+        Settings(ENVIRONMENT="production", DEBUG=False, _env_file=None)
+
+    with pytest.raises(ValueError):
+        Settings(
+            ENVIRONMENT="production",
+            DEBUG=False,
+            JWT_ACCESS_SECRET="replace_with_random_access_secret_min_32_chars",
+            JWT_REFRESH_SECRET="replace_with_different_refresh_secret_min_32_chars",
+            ENCRYPTION_KEY="a" * 64,
+            _env_file=None,
+        )
+
+    with pytest.raises(ValueError):
+        Settings(
+            ENVIRONMENT="production",
+            DEBUG=False,
+            JWT_ACCESS_SECRET="prod_access_secret_value_at_least_32_characters_long",
+            JWT_REFRESH_SECRET="prod_refresh_secret_value_at_least_32_characters_long",
+            ENCRYPTION_KEY="b" * 64,
+            BACKEND_CORS_ORIGINS=["*"],
+            _env_file=None,
+        )
